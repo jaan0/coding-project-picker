@@ -1,0 +1,687 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>Coding Project Picker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      :root{
+        --bg:#0b0b24; --bg2:#14143a; --panel:#1b1b45; --panel2:#23235c;
+        --ink:#f4f1de; --dim:#a7a7d8; --yellow:#ffd23f; --red:#ef476f;
+        --cyan:#06d6a0; --blue:#118ab2; --orange:#f78c2b; --purple:#9b5de5;
+        --line:#050514; --shadow:0 6px 0 var(--line);
+      }
+      *{box-sizing:border-box}
+      [hidden]{display:none !important}
+      html{scroll-behavior:smooth}
+      body{
+        margin:0; color:var(--ink); font-family:"VT323",ui-monospace,monospace; font-size:21px; line-height:1.35;
+        background:
+          radial-gradient(2px 2px at 12% 18%, #fff8 50%, transparent 51%),
+          radial-gradient(2px 2px at 82% 8%, #fff6 50%, transparent 51%),
+          radial-gradient(3px 3px at 68% 32%, #ffd23f66 50%, transparent 51%),
+          radial-gradient(2px 2px at 28% 62%, #fff5 50%, transparent 51%),
+          radial-gradient(2px 2px at 92% 74%, #06d6a066 50%, transparent 51%),
+          radial-gradient(2px 2px at 5% 88%, #ef476f66 50%, transparent 51%),
+          linear-gradient(180deg,#0b0b24 0%,#101038 55%,#1a0f35 100%);
+        min-height:100vh; overflow-x:hidden;
+      }
+      /* CRT scanlines + vignette */
+      body::after{
+        content:""; position:fixed; inset:0; pointer-events:none; z-index:50;
+        background:repeating-linear-gradient(0deg, rgba(0,0,0,.16) 0 1px, transparent 1px 3px);
+        mix-blend-mode:multiply;
+      }
+      body::before{
+        content:""; position:fixed; inset:0; pointer-events:none; z-index:51;
+        background:radial-gradient(ellipse at center, transparent 62%, rgba(0,0,10,.5) 100%);
+      }
+      .px{font-family:"Press Start 2P",monospace}
+      main{max-width:1180px;margin:0 auto;padding:20px 16px 56px;position:relative;z-index:1}
+
+      /* ---------- HUD ---------- */
+      .hud{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:space-between;
+        padding:12px 16px;background:#00000055;border:3px solid #34347a;box-shadow:var(--shadow)}
+      .hud .stat{font-family:"Press Start 2P",monospace;font-size:11px;letter-spacing:.5px;color:var(--dim)}
+      .hud .stat b{color:var(--yellow);font-weight:400;margin-left:8px}
+      .hud .stat .heart{color:var(--red)}
+      .blink{animation:blink 1.1s steps(2,start) infinite;color:var(--cyan)}
+      @keyframes blink{to{visibility:hidden}}
+      .sound-btn{font-family:"Press Start 2P",monospace;font-size:10px;background:var(--panel2);color:var(--ink);
+        border:3px solid var(--line);box-shadow:0 4px 0 var(--line);padding:10px 12px;cursor:pointer}
+      .sound-btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+
+      .intro{text-align:center;margin:26px auto 6px;max-width:760px}
+      .intro h1{font-family:"Press Start 2P",monospace;font-size:clamp(19px,4.4vw,34px);line-height:1.45;margin:0;
+        color:var(--yellow);text-shadow:3px 3px 0 var(--red),6px 6px 0 #000}
+      .intro p{color:var(--dim);font-size:23px;margin:14px 0 0}
+      .intro p strong{color:var(--ink);font-weight:400}
+
+      /* ---------- layout ---------- */
+      .stage{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:26px;margin-top:26px;align-items:start}
+      @media (max-width:900px){.stage{grid-template-columns:1fr}}
+
+      /* ---------- cabinet ---------- */
+      .cabinet{background:linear-gradient(180deg,#2a2a72,#1b1b4d 70%);border:4px solid var(--line);
+        box-shadow:0 10px 0 var(--line), inset 0 0 0 3px #4545a0;padding:16px 16px 20px;position:relative}
+      .marquee{text-align:center;padding:12px 8px 10px;background:#0d0d33;border:3px solid var(--line);position:relative;overflow:hidden}
+      .marquee .title{font-family:"Press Start 2P",monospace;font-size:clamp(13px,3vw,18px);color:#fff;
+        text-shadow:2px 2px 0 var(--blue),4px 4px 0 #000;letter-spacing:1px}
+      .bulbs{display:flex;justify-content:space-between;padding:0 4px;margin-bottom:9px}
+      .bulbs i{width:9px;height:9px;border-radius:50%;background:var(--yellow);box-shadow:0 0 8px var(--yellow);
+        animation:chase 1s steps(2,start) infinite}
+      .bulbs i:nth-child(even){animation-delay:.5s;background:var(--red);box-shadow:0 0 8px var(--red)}
+      @keyframes chase{50%{opacity:.25;box-shadow:none}}
+
+      .filters{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0 4px}
+      .chip{font-family:"Press Start 2P",monospace;font-size:10px;padding:11px 12px;cursor:pointer;
+        background:#101038;color:var(--dim);border:3px solid var(--line);box-shadow:0 4px 0 var(--line)}
+      .chip[aria-pressed="true"]{background:var(--yellow);color:#1a1a00}
+      .chip:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+      .chip:disabled{opacity:.45;cursor:not-allowed}
+
+      .wheel-wrap{position:relative;width:min(100%,500px);margin:14px auto 0;aspect-ratio:1}
+      .pointer{position:absolute;top:-6px;left:50%;transform:translateX(-50%);z-index:5;
+        width:0;height:0;border-left:17px solid transparent;border-right:17px solid transparent;
+        border-top:30px solid var(--red);filter:drop-shadow(0 3px 0 #000);transform-origin:50% 0}
+      .pointer.tick{animation:tick .12s ease-out}
+      @keyframes tick{40%{transform:translateX(-50%) rotate(-14deg)}}
+      #wheel{width:100%;height:100%;display:block;filter:drop-shadow(0 8px 0 rgba(0,0,0,.55))}
+      #wheel text{font-family:"Press Start 2P",monospace;fill:#fff;paint-order:stroke;stroke:rgba(0,0,0,.55);stroke-width:3px}
+      .hub{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:4;
+        width:23%;aspect-ratio:1;border-radius:50%;border:4px solid var(--line);cursor:pointer;
+        background:radial-gradient(circle at 35% 30%,#ffe98a,var(--yellow) 55%,#d99a06);
+        box-shadow:0 5px 0 var(--line), inset 0 -6px 0 rgba(0,0,0,.25);
+        font-family:"Press Start 2P",monospace;font-size:clamp(11px,2.6vw,15px);color:#3a2a00}
+      .hub:active{transform:translate(-50%,calc(-50% + 3px));box-shadow:0 2px 0 var(--line)}
+      .hub:disabled{cursor:wait}
+
+      .spin-row{display:flex;gap:12px;justify-content:center;align-items:stretch;margin-top:20px;flex-wrap:wrap}
+      .spin-btn{font-family:"Press Start 2P",monospace;font-size:clamp(14px,3.4vw,18px);cursor:pointer;
+        background:linear-gradient(180deg,#ff7d9c,var(--red) 60%,#c92a52);color:#fff;
+        border:4px solid var(--line);box-shadow:0 8px 0 var(--line), inset 0 3px 0 #ffffff66;
+        padding:18px 30px;text-shadow:2px 2px 0 rgba(0,0,0,.45);min-height:60px}
+      .spin-btn:hover:not(:disabled){filter:brightness(1.08)}
+      .spin-btn:active:not(:disabled){transform:translateY(6px);box-shadow:0 2px 0 var(--line)}
+      .spin-btn:disabled{opacity:.6;cursor:wait}
+      .shuffle-btn{font-family:"Press Start 2P",monospace;font-size:10px;cursor:pointer;line-height:1.7;
+        background:var(--blue);color:#fff;border:4px solid var(--line);box-shadow:0 8px 0 var(--line);
+        padding:10px 16px;text-shadow:1px 1px 0 rgba(0,0,0,.5)}
+      .shuffle-btn:active:not(:disabled){transform:translateY(6px);box-shadow:0 2px 0 var(--line)}
+      .shuffle-btn:disabled{opacity:.5;cursor:not-allowed}
+      .cab-note{text-align:center;color:var(--dim);margin:14px 0 0;font-size:19px}
+
+      /* ---------- quest card ---------- */
+      .quest{background:#0d0d33;border:4px solid var(--line);box-shadow:0 10px 0 var(--line), inset 0 0 0 3px #34347a;
+        padding:22px 22px 24px;position:relative;overflow:hidden}
+      .quest .kicker{font-family:"Press Start 2P",monospace;font-size:10px;color:var(--cyan);letter-spacing:1px}
+      .quest h2{font-family:"Press Start 2P",monospace;font-size:clamp(16px,3.4vw,24px);line-height:1.55;margin:14px 0 6px;color:#fff;
+        text-shadow:3px 3px 0 var(--purple)}
+      .quest .tag{color:var(--dim);font-size:22px;margin:0}
+      .meta{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 4px}
+      .meta > span{border:2px solid #4545a0;background:#16164a;padding:5px 10px;font-size:19px;color:var(--ink)}
+      .meta > span b{color:var(--yellow);font-weight:400}
+      .meta .hearts{color:var(--red);letter-spacing:2px}
+      .meta .hearts .off{color:#3c3c72}
+      .quest h3{font-family:"Press Start 2P",monospace;font-size:11px;color:var(--yellow);margin:24px 0 10px;letter-spacing:.5px}
+      .quest ul{margin:0;padding:0;list-style:none}
+      .quest li{padding:5px 0 5px 30px;position:relative;color:#e6e4ff}
+      .quest li::before{content:"▸";position:absolute;left:6px;color:var(--cyan)}
+      .boss{border:3px dashed var(--red);background:#2a0f24;padding:12px 16px;margin-top:6px;color:#ffd7e2}
+      .boss b{color:var(--red);font-weight:400;font-family:"Press Start 2P",monospace;font-size:10px;display:block;margin-bottom:6px}
+      .first{color:var(--dim)}
+      .first b{color:var(--ink);font-weight:400}
+      .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+      .build-btn{font-family:"Press Start 2P",monospace;font-size:12px;line-height:1.7;cursor:pointer;flex:1 1 240px;
+        background:linear-gradient(180deg,#3ee6b8,var(--cyan) 60%,#049a73);color:#03251c;
+        border:4px solid var(--line);box-shadow:0 7px 0 var(--line);padding:15px 18px}
+      .build-btn:active:not(:disabled){transform:translateY(5px);box-shadow:0 2px 0 var(--line)}
+      .build-btn:disabled{opacity:.45;cursor:not-allowed}
+      .dl-btn{font-family:"Press Start 2P",monospace;font-size:10px;line-height:1.7;cursor:pointer;
+        background:var(--panel2);color:var(--ink);border:4px solid var(--line);box-shadow:0 7px 0 var(--line);padding:15px 16px}
+      .dl-btn:active:not(:disabled){transform:translateY(5px);box-shadow:0 2px 0 var(--line)}
+      .dl-btn:disabled{opacity:.45;cursor:not-allowed}
+      .copy-note{color:var(--dim);font-size:19px;margin:12px 0 0;min-height:1.35em}
+      .copy-note.ok{color:var(--cyan)}
+      .pop{animation:pop .45s steps(6) both}
+      @keyframes pop{0%{transform:scale(.96);opacity:0}60%{transform:scale(1.015)}100%{transform:scale(1);opacity:1}}
+
+      /* ---------- trophy shelf ---------- */
+      .shelf{margin-top:26px;background:#00000055;border:3px solid #34347a;box-shadow:var(--shadow);padding:16px 18px}
+      .shelf h3{font-family:"Press Start 2P",monospace;font-size:11px;color:var(--yellow);margin:0 0 12px}
+      .shelf .empty{color:var(--dim);margin:0}
+      .trophies{display:flex;flex-wrap:wrap;gap:8px}
+      .trophy{border:2px solid var(--yellow);color:var(--yellow);background:#2a2405;padding:5px 11px;font-size:19px}
+      .trophy small{color:var(--dim);margin-left:6px}
+
+      .confetti{position:absolute;width:9px;height:9px;z-index:6;pointer-events:none}
+      button:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+      @media (prefers-reduced-motion:reduce){
+        .blink,.bulbs i{animation:none}
+        .pop{animation:none}
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="hud" aria-label="Game status">
+        <span class="stat">SCORE<b id="score">000000</b></span>
+        <span class="stat">SPINS<b id="spins">0</b></span>
+        <span class="stat">LIVES<span class="heart" aria-hidden="true"> ♥♥♥</span></span>
+        <span class="stat blink" id="coin">INSERT COIN</span>
+        <button class="sound-btn" id="soundBtn" type="button" aria-pressed="true">SOUND: ON</button>
+      </div>
+
+      <div class="intro">
+        <h1>SPIN FOR YOUR<br />NEXT PROJECT</h1>
+        <p>Hit <strong>SPIN</strong>, let the wheel decide, and whatever it lands on is your quest — a browser game, a reverse-engineered clone of a big company, or a piece of software. No take-backs. Well… maybe one.</p>
+      </div>
+
+      <div class="stage">
+        <section class="cabinet" aria-label="Project wheel">
+          <div class="marquee">
+            <div class="bulbs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="title">★ PROJECT ARCADE ★</div>
+          </div>
+
+          <div class="filters" role="group" aria-label="Quest type">
+            <button class="chip" type="button" data-filter="all" aria-pressed="true">ALL QUESTS</button>
+            <button class="chip" type="button" data-filter="game" aria-pressed="false">GAMES</button>
+            <button class="chip" type="button" data-filter="clone" aria-pressed="false">CLONES</button>
+            <button class="chip" type="button" data-filter="tool" aria-pressed="false">SOFTWARE</button>
+          </div>
+
+          <div class="wheel-wrap" id="wheelWrap">
+            <div class="pointer" id="pointer" aria-hidden="true"></div>
+            <svg id="wheel" viewBox="0 0 400 400" role="img" aria-label="Spinning wheel of coding projects"></svg>
+            <button class="hub" id="hubBtn" type="button" aria-label="Spin the wheel">SPIN</button>
+          </div>
+
+          <div class="spin-row">
+            <button class="spin-btn" id="spinBtn" type="button">▶ SPIN THE WHEEL</button>
+            <button class="shuffle-btn" id="shuffleBtn" type="button">SHUFFLE<br />QUESTS</button>
+          </div>
+          <p class="cab-note" id="cabNote">18 quests in the machine · 12 on the wheel</p>
+        </section>
+
+        <section class="quest" id="questCard" aria-live="polite">
+          <div class="kicker" id="qKicker">PLAYER 1 · READY?</div>
+          <h2 id="qTitle">??? ??? ???</h2>
+          <p class="tag" id="qTag">Your quest is hiding somewhere on that wheel. Press SPIN and fate picks your next build.</p>
+          <div class="meta" id="qMeta" hidden>
+            <span id="qCat"></span>
+            <span>DIFFICULTY <span class="hearts" id="qHearts"></span></span>
+            <span>TIME <b id="qTime"></b></span>
+            <span>STACK <b id="qStack"></b></span>
+          </div>
+          <div id="qBody" hidden>
+            <h3>CORE FEATURES TO BUILD</h3>
+            <ul id="qFeatures"></ul>
+            <h3>BOSS LEVEL (STRETCH GOAL)</h3>
+            <div class="boss"><b>⚠ BOSS FIGHT</b><span id="qBoss"></span></div>
+            <h3>FIRST MOVE</h3>
+            <p class="first" id="qFirst"></p>
+          </div>
+          <div class="actions">
+            <button class="build-btn" id="copyBtn" type="button" disabled>COPY “BUILD THIS FOR ME” PROMPT</button>
+            <button class="dl-btn" id="dlBtn" type="button" disabled>DOWNLOAD<br />BRIEF .MD</button>
+          </div>
+          <p class="copy-note" id="copyNote">Land on a quest first — then copy the prompt, paste it to Muse, and it builds the project for you.</p>
+        </section>
+      </div>
+
+      <section class="shelf" aria-label="Projects landed this session">
+        <h3>★ TROPHY SHELF — QUESTS LANDED THIS SESSION</h3>
+        <p class="empty" id="shelfEmpty">Empty. The wheel is waiting, Player 1.</p>
+        <div class="trophies" id="trophies"></div>
+      </section>
+    </main>
+
+    <script>
+      var PROJECTS = [
+        /* ---- browser games ---- */
+        {id:'snake', short:'SNAKE', title:'Snake Reborn', cat:'game', diff:1, time:'1 evening', stack:'Canvas + JS',
+         tag:'The arcade classic, rebuilt from scratch — smooth movement, juicy game feel, zero libraries.',
+         features:['Grid movement with keyboard + swipe controls','Food spawning, growth and a speed ramp every 5 apples','Score, high score and a proper game-over / restart screen','Pause, mute and a wrap-around-walls mode toggle'],
+         boss:'Add a second snake driven by simple AI that races you for the food.',
+         first:'Draw the grid and get one square moving with the arrow keys. Everything else is decoration.'},
+        {id:'blocks', short:'BLOCK DROP', title:'Block Drop (Tetris-style)', cat:'game', diff:3, time:'2–3 days', stack:'Canvas + JS',
+         tag:'Falling tetrominoes, line clears and that panic when the stack gets tall.',
+         features:['All 7 tetrominoes with rotation and wall kicks','Line clears, combos and level speed-ups','Next-piece preview and a hold slot','Ghost piece showing where the block will land'],
+         boss:'Add a versus mode: clearing lines sends garbage rows to a second board.',
+         first:'Represent the board as a 2D array and render it. Then make one piece fall.'},
+        {id:'invaders', short:'SPACE DEF.', title:'Space Defender (Invaders-style)', cat:'game', diff:2, time:'1–2 days', stack:'Canvas + JS',
+         tag:'Rows of descending aliens, destructible shields and one brave little cannon.',
+         features:['Alien formation that marches side to side and speeds up','Player cannon, bullets and destructible shield blocks','Waves that get faster, plus a mystery bonus ship','Lives, score and pixel-art sprites drawn in code'],
+         boss:'Boss wave every 5 levels: one giant alien with a health bar and attack patterns.',
+         first:'Draw the alien grid and move it as one block. Shooting comes second.'},
+        {id:'maze', short:'MAZE MUNCH', title:'Maze Muncher (Pac-Man-style)', cat:'game', diff:4, time:'3–5 days', stack:'Canvas + JS',
+         tag:'Eat every dot, dodge four ghosts, and learn how classic game AI actually thinks.',
+         features:['Tile-based maze with dots and power pellets','Four ghosts, each with its own targeting behaviour','Frightened mode, fruit bonuses and extra lives','Level progression with faster ghosts'],
+         boss:'Give each ghost its real arcade personality: chaser, ambusher, flanker and the shy one.',
+         first:'Build the maze as a string map and get the muncher sliding tile to tile.'},
+        {id:'brick', short:'BRICK BRK', title:'Brick Breaker (Breakout-style)', cat:'game', diff:2, time:'1 day', stack:'Canvas + JS',
+         tag:'Paddle, ball, wall of bricks — the purest physics toy in the arcade.',
+         features:['Ball physics with angle control off the paddle','Brick rows worth different points, some needing two hits','Power-ups: wide paddle, multi-ball, laser','Hand-designed levels with a level editor format'],
+         boss:'A level editor: paint bricks with the mouse and share levels as a code.',
+         first:'Bounce a ball off the walls, then off a mouse-controlled paddle.'},
+        {id:'mines', short:'MINESWEEP', title:'Minesweeper Deluxe', cat:'game', diff:2, time:'1 day', stack:'React / DOM',
+         tag:'The office-hours legend, rebuilt with flood-fill reveals and a timer that judges you.',
+         features:['Beginner / intermediate / expert boards','First-click safety and flood-fill empty areas','Right-click flags, chord clicking and a win check','Timer, mine counter and best-time records'],
+         boss:'No-guess mode: generate boards that are always solvable by pure logic.',
+         first:'Generate the grid, plant mines, and compute neighbour counts.'},
+
+        /* ---- reverse-engineer the giants ---- */
+        {id:'spotify', short:'SPOTIFY', title:'Spotify Clone', cat:'clone', diff:3, time:'3–4 days', stack:'Next.js + TypeScript',
+         tag:'Reverse-engineer the world’s biggest music player: sidebar, playlists and that bottom player bar.',
+         features:['Sidebar, playlist pages and album grids that feel like the real thing','A working player bar: play/pause, seek, queue, volume (demo tones or your own audio files)','Search and filter across a seeded catalog','Liked songs and create-your-own playlists'],
+         boss:'Real audio visualizer bars dancing to the track with the Web Audio API.',
+         first:'Static layout first: sidebar + main area + player bar. Wire audio last.'},
+        {id:'netflix', short:'NETFLIX', title:'Netflix Clone', cat:'clone', diff:2, time:'2 days', stack:'Next.js + TypeScript',
+         tag:'The infinite rows of posters, the giant hero banner, the hover-to-preview cards.',
+         features:['Hero banner with a featured title and play / more-info buttons','Horizontally scrolling category rows with hover-expanding cards','Title detail modal with cast, seasons and “more like this”','Search across the catalog with genre filters'],
+         boss:'“My List” profiles: multiple viewer profiles with separate watchlists.',
+         first:'Seed a fake catalog (title, poster colour, genre, rating) and render one row beautifully.'},
+        {id:'airbnb', short:'AIRBNB', title:'Airbnb Clone', cat:'clone', diff:4, time:'4–6 days', stack:'Next.js + PostgreSQL',
+         tag:'Listings, filters, photo galleries and a booking flow — a full-stack giant to reverse-engineer.',
+         features:['Listing grid with category chips and price / guest filters','Listing detail page with photo gallery and amenities','Booking widget: date range, guests, price breakdown','Host flow: create a listing with photos and pricing'],
+         boss:'Availability calendar that blocks booked dates and prevents double-bookings.',
+         first:'Model the listing in the database and render the grid. Booking is the final boss.'},
+        {id:'discord', short:'DISCORD', title:'Discord Clone', cat:'clone', diff:4, time:'4–6 days', stack:'Next.js + WebSockets',
+         tag:'Servers, channels and real-time chat — figure out how the big chat apps actually move messages.',
+         features:['Server rail, channel list and member sidebar layout','Real-time messages over WebSockets with typing indicators','Create servers and channels, invite links','Reactions, message editing and online presence dots'],
+         boss:'Voice-channel UI with speaking indicators (simulated or WebRTC if you dare).',
+         first:'Get two browser windows chatting in one channel. Layout can come after.'},
+        {id:'trello', short:'TRELLO', title:'Trello Clone', cat:'clone', diff:3, time:'2–3 days', stack:'React + TypeScript',
+         tag:'Drag-and-drop boards that feel buttery — the kanban classic, reverse-engineered.',
+         features:['Boards, lists and cards with smooth drag and drop','Card detail modal: description, labels, due dates, checklists','Add / rename / archive lists and cards','Persist everything so a refresh keeps your board'],
+         boss:'Multi-board workspace with board backgrounds and activity history.',
+         first:'Render static columns, then make one card draggable between them.'},
+        {id:'youtube', short:'YOUTUBE', title:'YouTube Clone', cat:'clone', diff:3, time:'3 days', stack:'Next.js + TypeScript',
+         tag:'Video grid, watch page, up-next queue and comments — the homepage everyone knows by heart.',
+         features:['Home feed grid with thumbnails, durations and view counts','Watch page with a real video player and up-next sidebar','Like / subscribe buttons and a comment section','Search with suggestions and category chips'],
+         boss:'Watch history and a “continue watching” row with progress bars.',
+         first:'Seed 20 fake videos and nail the home grid. The watch page is stage two.'},
+
+        /* ---- software / tools ---- */
+        {id:'pomodoro', short:'POMODORO', title:'Pomodoro Quest Timer', cat:'tool', diff:1, time:'1 evening', stack:'React',
+         tag:'A focus timer with RPG flavour: earn XP for every completed sprint.',
+         features:['25/5 focus-break cycles with a big friendly countdown','Task list tied to each sprint','XP, levels and a streak flame for completed sessions','Sound chime and desktop notification when time is up'],
+         boss:'Weekly focus report chart: hours per day, best streak, most-focused task.',
+         first:'A countdown that starts, pauses and resets. Gamify after it works.'},
+        {id:'markdown', short:'MARKDOWN', title:'Markdown Editor', cat:'tool', diff:2, time:'1–2 days', stack:'Next.js + TypeScript',
+         tag:'Write on the left, preview on the right — the tool every developer eventually builds.',
+         features:['Split-pane editor with live rendered preview','Toolbar for headings, bold, links, code blocks and tables','Word count, reading time and autosave','Export as .md and print-ready HTML'],
+         boss:'Multiple documents with a sidebar, search and rename — a mini Notion for notes.',
+         first:'Textarea + a markdown parser rendering side by side. That is 80% of it.'},
+        {id:'expenses', short:'EXPENSES', title:'Expense Tracker', cat:'tool', diff:2, time:'2 days', stack:'Next.js + PostgreSQL',
+         tag:'Where did the money go? Categories, charts and a monthly budget that fights back.',
+         features:['Add income / expenses with category, date and note','Monthly summary with a category breakdown chart','Budget per category with over-spend warnings','Filter and search transaction history'],
+         boss:'Recurring transactions and a “projected balance” forecast for month end.',
+         first:'The transaction form and list. Charts are the reward at the end.'},
+        {id:'urlshort', short:'URL SHORT', title:'URL Shortener', cat:'tool', diff:3, time:'2 days', stack:'Node / Express + DB',
+         tag:'Tiny links, big lessons: hashing, redirects and click analytics like the real services.',
+         features:['Shorten any URL to a 6-character code with copy button','Redirect endpoint that resolves codes fast','Click analytics: count, referrer, device, time chart','Custom aliases and link expiry dates'],
+         boss:'QR code generator for every short link, downloadable as PNG.',
+         first:'One endpoint that saves a URL and one that redirects. Analytics after.'},
+        {id:'weather', short:'WEATHER', title:'Weather Dashboard', cat:'tool', diff:2, time:'1–2 days', stack:'React + Weather API',
+         tag:'Live forecasts with hourly graphs — your first taste of wrangling a real API.',
+         features:['Search any city with autocomplete suggestions','Current conditions plus hourly and 7-day forecasts','Temperature graph and sunrise / sunset arc','Saved favourite cities with quick switching'],
+         boss:'Animated backgrounds that match the weather: rain, snow, clear-sky sun.',
+         first:'Fetch one city’s forecast and print it raw. Design around real data.'},
+        {id:'vault', short:'PASS VAULT', title:'Password Vault', cat:'tool', diff:4, time:'3–4 days', stack:'React + WebCrypto',
+         tag:'An encrypted vault in the browser — learn how real password managers protect secrets.',
+         features:['Master password unlock with AES-GCM encryption via WebCrypto','Add / edit / delete credentials with search','Strong password generator with strength meter','Auto-lock after inactivity, copy-to-clipboard with auto-clear'],
+         boss:'Encrypted export / import backup file that only your master password can open.',
+         first:'Encrypt and decrypt one string with a derived key. Prove the crypto before the UI.'}
+      ];
+
+      var COLORS = ['#ef476f','#118ab2','#f78c2b','#06d6a0','#9b5de5','#ffd23f',
+                    '#e63946','#2a9d8f','#f15bb5','#4361ee','#fb8500','#8338ec'];
+      var CAT_LABEL = {game:'BROWSER GAME', clone:'REVERSE-ENGINEER A GIANT', tool:'SOFTWARE / TOOL'};
+
+      var filter = 'all';
+      var wheelProjects = [];
+      var rotation = 0;          /* current wheel rotation, degrees */
+      var spinning = false;
+      var current = null;        /* landed project */
+      var lastId = null;
+      var score = 0, spins = 0;
+      var soundOn = true;
+      var audioCtx = null;
+      var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      var $ = function(id){ return document.getElementById(id); };
+      var wheelEl = $('wheel'), pointerEl = $('pointer');
+
+      function shuffle(arr){
+        var a = arr.slice();
+        for (var i = a.length - 1; i > 0; i--){
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = a[i]; a[i] = a[j]; a[j] = t;
+        }
+        return a;
+      }
+
+      function pickWheelSet(){
+        if (filter === 'all'){
+          var set = [];
+          ['game','clone','tool'].forEach(function(cat){
+            set = set.concat(shuffle(PROJECTS.filter(function(p){ return p.cat === cat; })).slice(0, 4));
+          });
+          return shuffle(set);
+        }
+        return shuffle(PROJECTS.filter(function(p){ return p.cat === filter; }));
+      }
+
+      function polar(cx, cy, r, deg){
+        var rad = (deg - 90) * Math.PI / 180;
+        return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
+      }
+
+      function drawWheel(){
+        var n = wheelProjects.length, seg = 360 / n;
+        var parts = [];
+        /* outer rim */
+        parts.push('<circle cx="200" cy="200" r="196" fill="#0d0d33" stroke="#050514" stroke-width="5"/>');
+        for (var i = 0; i < n; i++){
+          var a0 = i * seg, a1 = (i + 1) * seg;
+          var p0 = polar(200, 200, 188, a0), p1 = polar(200, 200, 188, a1);
+          var large = seg > 180 ? 1 : 0;
+          parts.push('<path d="M200,200 L' + p0[0].toFixed(1) + ',' + p0[1].toFixed(1) +
+                     ' A188,188 0 ' + large + ' 1 ' + p1[0].toFixed(1) + ',' + p1[1].toFixed(1) +
+                     ' Z" fill="' + COLORS[i % COLORS.length] + '" stroke="#0d0d33" stroke-width="3"/>');
+          /* label, reading outward from the hub */
+          var mid = a0 + seg / 2;
+          var lp = polar(200, 200, 122, mid);
+          var flip = (mid % 360) > 180;
+          var rot = mid - 90 + (flip ? 180 : 0);
+          var fs = n <= 6 ? 15 : 11.5;
+          parts.push('<text x="' + lp[0].toFixed(1) + '" y="' + lp[1].toFixed(1) +
+                     '" font-size="' + fs + '" text-anchor="middle" dominant-baseline="middle" ' +
+                     'transform="rotate(' + rot.toFixed(1) + ' ' + lp[0].toFixed(1) + ' ' + lp[1].toFixed(1) + ')">' +
+                     wheelProjects[i].short + '</text>');
+          /* peg on the rim */
+          var peg = polar(200, 200, 192, a0);
+          parts.push('<circle cx="' + peg[0].toFixed(1) + '" cy="' + peg[1].toFixed(1) + '" r="4" fill="#f4f1de" stroke="#050514" stroke-width="1.5"/>');
+        }
+        wheelEl.innerHTML = '<g id="wheelSpin">' + parts.join('') + '</g>';
+        applyRotation();
+      }
+
+      function applyRotation(){
+        var g = document.getElementById('wheelSpin');
+        if (g) g.setAttribute('transform', 'rotate(' + rotation + ' 200 200)');
+      }
+
+      /* ---------- sound (WebAudio bleeps) ---------- */
+      function ensureAudio(){
+        if (!audioCtx){
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      }
+      function beep(freq, dur, type, vol, delay){
+        if (!soundOn || !audioCtx) return;
+        var t = audioCtx.currentTime + (delay || 0);
+        var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = type || 'square'; o.frequency.value = freq;
+        g.gain.setValueAtTime(vol || 0.05, t);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(t); o.stop(t + dur + 0.02);
+      }
+      function fanfare(){
+        [523, 659, 784, 1047, 784, 1047].forEach(function(f, i){
+          beep(f, 0.16, 'square', 0.06, i * 0.11);
+        });
+      }
+
+      /* ---------- spin ---------- */
+      function spin(){
+        if (spinning) return;
+        ensureAudio();
+        spinning = true;
+        setControlsEnabled(false);
+        $('coin').textContent = 'GOOD LUCK!';
+        $('qKicker').textContent = 'THE WHEEL IS DECIDING…';
+
+        var n = wheelProjects.length, seg = 360 / n;
+        var idx;
+        do { idx = Math.floor(Math.random() * n); }
+        while (n > 1 && wheelProjects[idx].id === lastId);
+
+        /* land segment idx centre under the top pointer, with a little jitter */
+        var jitter = (Math.random() - 0.5) * seg * 0.55;
+        var targetMod = ((-(idx * seg + seg / 2) + jitter) % 360 + 360) % 360;
+        var currentMod = ((rotation % 360) + 360) % 360;
+        var delta = ((targetMod - currentMod) % 360 + 360) % 360;
+        var turns = reduced ? 1 : 5 + Math.floor(Math.random() * 3);
+        var start = rotation;
+        var end = rotation + turns * 360 + delta;
+        var duration = reduced ? 900 : 4600 + Math.random() * 900;
+        var t0 = null, lastSeg = Math.floor(rotation / seg);
+
+        function frame(ts){
+          if (!t0) t0 = ts;
+          var p = Math.min(1, (ts - t0) / duration);
+          var ease = 1 - Math.pow(1 - p, 4); /* easeOutQuart */
+          rotation = start + (end - start) * ease;
+          applyRotation();
+          var s = Math.floor(rotation / seg);
+          if (s !== lastSeg){
+            lastSeg = s;
+            beep(880 + (s % 4) * 110, 0.045, 'square', 0.035);
+            pointerEl.classList.remove('tick');
+            void pointerEl.offsetWidth;
+            pointerEl.classList.add('tick');
+          }
+          if (p < 1){ requestAnimationFrame(frame); }
+          else { rotation = end; applyRotation(); land(wheelProjects[idx]); }
+        }
+        requestAnimationFrame(frame);
+      }
+
+      function land(project){
+        spinning = false;
+        current = project;
+        lastId = project.id;
+        spins += 1;
+        score += 100 + project.diff * 50;
+        $('spins').textContent = spins;
+        $('score').textContent = String(score).padStart(6, '0');
+        $('coin').textContent = 'QUEST GET!';
+        setControlsEnabled(true);
+        fanfare();
+        confetti();
+        showQuest(project);
+        addTrophy(project);
+      }
+
+      function hearts(diff){
+        var out = '';
+        for (var i = 1; i <= 5; i++) out += i <= diff ? '♥' : '<span class="off">♥</span>';
+        return out;
+      }
+
+      function showQuest(p){
+        $('qKicker').textContent = '★ QUEST UNLOCKED ★';
+        $('qTitle').textContent = p.title.toUpperCase();
+        $('qTag').textContent = p.tag;
+        $('qCat').innerHTML = 'TYPE <b>' + CAT_LABEL[p.cat] + '</b>';
+        $('qHearts').innerHTML = hearts(p.diff);
+        $('qTime').textContent = p.time;
+        $('qStack').textContent = p.stack;
+        $('qFeatures').innerHTML = p.features.map(function(f){ return '<li>' + f + '</li>'; }).join('');
+        $('qBoss').textContent = p.boss;
+        $('qFirst').innerHTML = '<b>Level 1:</b> ' + p.first;
+        $('qMeta').hidden = false;
+        $('qBody').hidden = false;
+        $('copyBtn').disabled = false;
+        $('dlBtn').disabled = false;
+        $('copyNote').textContent = 'Copy the prompt, paste it to Muse, and it builds this exact project for you. Or spin again if fate got it wrong.';
+        $('copyNote').className = 'copy-note';
+        var card = $('questCard');
+        card.classList.remove('pop'); void card.offsetWidth; card.classList.add('pop');
+        if (window.innerWidth <= 900){
+          card.scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block: 'start'});
+        }
+      }
+
+      function addTrophy(p){
+        $('shelfEmpty').hidden = true;
+        var el = document.createElement('span');
+        el.className = 'trophy';
+        el.innerHTML = '★ ' + p.title + '<small>' + CAT_LABEL[p.cat] + '</small>';
+        $('trophies').appendChild(el);
+      }
+
+      function confetti(){
+        if (reduced) return;
+        var card = $('questCard');
+        for (var i = 0; i < 42; i++){
+          var d = document.createElement('div');
+          d.className = 'confetti';
+          d.style.background = COLORS[i % COLORS.length];
+          d.style.left = (Math.random() * 96) + '%';
+          d.style.top = '-12px';
+          card.appendChild(d);
+          var fall = 260 + Math.random() * 320;
+          var drift = (Math.random() - 0.5) * 130;
+          var rot = (Math.random() - 0.5) * 720;
+          d.animate([
+            {transform: 'translate(0,0) rotate(0deg)', opacity: 1},
+            {transform: 'translate(' + drift + 'px,' + fall + 'px) rotate(' + rot + 'deg)', opacity: 0}
+          ], {duration: 1300 + Math.random() * 900, easing: 'cubic-bezier(.2,.7,.4,1)'})
+          .onfinish = (function(el){ return function(){ el.remove(); }; })(d);
+        }
+      }
+
+      /* ---------- build prompt / brief ---------- */
+      function briefText(p){
+        return [
+          '# Project Quest: ' + p.title,
+          '',
+          '- Type: ' + CAT_LABEL[p.cat],
+          '- Difficulty: ' + p.diff + '/5',
+          '- Estimated time: ' + p.time,
+          '- Suggested stack: ' + p.stack,
+          '',
+          p.tag,
+          '',
+          '## Core features',
+          p.features.map(function(f){ return '- ' + f; }).join('\n'),
+          '',
+          '## Boss level (stretch goal)',
+          p.boss,
+          '',
+          '## First move',
+          p.first
+        ].join('\n');
+      }
+
+      function promptText(p){
+        var kind = p.cat === 'game' ? 'a playable browser game'
+                 : p.cat === 'clone' ? 'my own reverse-engineered version of this product (original code and assets, inspired by its UX — not copying their branding or content)'
+                 : 'a working piece of software';
+        return 'The project picker wheel landed on this — build it for me!\n\n' +
+          'Build ' + kind + ': ' + p.title + '\n' +
+          p.tag + '\n\n' +
+          'Suggested stack: ' + p.stack + ' (use what fits best).\n\n' +
+          'Core features:\n' + p.features.map(function(f){ return '- ' + f; }).join('\n') + '\n\n' +
+          'Boss level (stretch goal, add it if it fits): ' + p.boss + '\n\n' +
+          'Start here: ' + p.first + '\n\n' +
+          'Make it polished and fun to use, then show me the finished project.';
+      }
+
+      function copyText(text, done){
+        if (navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+        } else { fallback(); }
+        function fallback(){
+          var ta = document.createElement('textarea');
+          ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+          document.body.appendChild(ta); ta.select();
+          try { document.execCommand('copy'); done(); }
+          catch (e) { $('copyNote').textContent = 'Copy was blocked — the brief download below has the same quest.'; }
+          ta.remove();
+        }
+      }
+
+      $('copyBtn').addEventListener('click', function(){
+        if (!current) return;
+        copyText(promptText(current), function(){
+          beep(1047, 0.12, 'square', 0.05); beep(1319, 0.16, 'square', 0.05, 0.1);
+          var note = $('copyNote');
+          note.textContent = '✓ Prompt copied! Paste it into your chat with Muse and the build begins. Good luck, Player 1.';
+          note.className = 'copy-note ok';
+        });
+      });
+
+      $('dlBtn').addEventListener('click', function(){
+        if (!current) return;
+        var blob = new Blob([briefText(current)], {type: 'text/markdown'});
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = current.id + '-quest-brief.md';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+      });
+
+      /* ---------- controls ---------- */
+      function setControlsEnabled(on){
+        $('spinBtn').disabled = !on;
+        $('hubBtn').disabled = !on;
+        $('shuffleBtn').disabled = !on || filter !== 'all';
+        document.querySelectorAll('.chip').forEach(function(c){ c.disabled = !on; });
+        $('spinBtn').textContent = on ? (spins ? '↻ SPIN AGAIN' : '▶ SPIN THE WHEEL') : '… SPINNING …';
+      }
+
+      function rebuildWheel(){
+        wheelProjects = pickWheelSet();
+        rotation = 0;
+        drawWheel();
+        $('cabNote').textContent = filter === 'all'
+          ? '18 quests in the machine · 12 on the wheel'
+          : wheelProjects.length + ' ' + CAT_LABEL[filter].toLowerCase() + ' quests on the wheel';
+        setControlsEnabled(true);
+      }
+
+      $('spinBtn').addEventListener('click', spin);
+      $('hubBtn').addEventListener('click', spin);
+      $('shuffleBtn').addEventListener('click', function(){
+        if (spinning) return;
+        ensureAudio(); beep(659, 0.08, 'square', 0.04); beep(880, 0.1, 'square', 0.04, 0.08);
+        rebuildWheel();
+      });
+      document.querySelectorAll('.chip').forEach(function(chip){
+        chip.addEventListener('click', function(){
+          if (spinning) return;
+          filter = chip.getAttribute('data-filter');
+          document.querySelectorAll('.chip').forEach(function(c){
+            c.setAttribute('aria-pressed', c === chip ? 'true' : 'false');
+          });
+          rebuildWheel();
+        });
+      });
+      $('soundBtn').addEventListener('click', function(){
+        soundOn = !soundOn;
+        this.textContent = soundOn ? 'SOUND: ON' : 'SOUND: OFF';
+        this.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+        if (soundOn){ ensureAudio(); beep(880, 0.1, 'square', 0.05); }
+      });
+
+      rebuildWheel();
+    </script>
+  </body>
+</html>
