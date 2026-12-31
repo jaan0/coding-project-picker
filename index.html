@@ -210,7 +210,7 @@
             <button class="spin-btn" id="spinBtn" type="button">▶ SPIN THE WHEEL</button>
             <button class="shuffle-btn" id="shuffleBtn" type="button">SHUFFLE<br />QUESTS</button>
           </div>
-          <p class="cab-note" id="cabNote">18 quests in the machine · 12 on the wheel</p>
+          <p class="cab-note" id="cabNote">36 quests in the machine · 12 on the wheel</p>
         </section>
 
         <section class="quest" id="questCard" aria-live="polite">
@@ -279,6 +279,36 @@
          features:['Beginner / intermediate / expert boards','First-click safety and flood-fill empty areas','Right-click flags, chord clicking and a win check','Timer, mine counter and best-time records'],
          boss:'No-guess mode: generate boards that are always solvable by pure logic.',
          first:'Generate the grid, plant mines, and compute neighbour counts.'},
+        {id:'flappy', short:'FLAPPY', title:'Flappy Clone', cat:'game', diff:1, time:'1 evening', stack:'Canvas + JS',
+         tag:'One button, endless pipes, instant rage-quits — the simplest game that is somehow impossible to put down.',
+         features:['Tap / spacebar flap physics with gravity and rotation tilt','Endlessly scrolling pipes with randomised gaps','Score, best score and a medal for milestone runs','Day / night themes and a parallax background'],
+         boss:'Ghost race: record your best run and race against a translucent replay of yourself.',
+         first:'Make a square fall, then flap upward on click. Pipes come once gravity feels right.'},
+        {id:'2048', short:'2048', title:'2048', cat:'game', diff:2, time:'1–2 days', stack:'React / DOM',
+         tag:'Slide, merge, double — chase the mythical 2048 tile in the puzzle that ate a million lunch breaks.',
+         features:['4×4 grid with slide-and-merge logic in all four directions','Random tile spawns (2s and the occasional 4)','Score, best score and undo-one-move','Smooth tile animations and swipe support on mobile'],
+         boss:'Bigger boards (5×5, 6×6) plus a “keep going” mode past 2048 toward 4096.',
+         first:'Get one row sliding and merging correctly. The other directions are rotations of the same trick.'},
+        {id:'asteroids', short:'ASTEROIDS', title:'Asteroids', cat:'game', diff:3, time:'2 days', stack:'Canvas + JS',
+         tag:'A little triangle ship, drifting space rocks and physics that never quite stop — vector arcade purity.',
+         features:['Ship thrust, rotation and momentum-based drifting','Asteroids that split into smaller, faster pieces when shot','Screen wrap-around for ship, bullets and rocks','Waves, lives and a saucer that shoots back'],
+         boss:'Particle explosions and screen shake that make every hit feel huge.',
+         first:'Fly the ship: thrust, turn, drift. Shooting rocks is easy once movement feels good.'},
+        {id:'platformer', short:'PLATFORMER', title:'2D Platformer', cat:'game', diff:4, time:'4–6 days', stack:'Canvas + JS',
+         tag:'Run, jump and stomp through hand-built levels — learn gravity, collision and camera work in one quest.',
+         features:['Run, jump with coyote time and variable jump height','Tile-based levels with solid, one-way and moving platforms','Coins, spikes, checkpoints and patrolling enemies','Camera that follows smoothly and a level-complete flag'],
+         boss:'A built-in level editor: paint tiles, place enemies, test instantly, share as a code.',
+         first:'One screen, one floor, one character that runs and jumps without falling through.'},
+        {id:'towerdefense', short:'TOWER DEF', title:'Tower Defense', cat:'game', diff:4, time:'3–5 days', stack:'Canvas + JS',
+         tag:'Waves of enemies march the path — your towers, your gold, your problem. Strategy in its purest form.',
+         features:['Fixed enemy path with escalating waves and boss enemies','At least 3 tower types: rapid, sniper and splash damage','Gold economy: earn per kill, spend on towers and upgrades','Range preview, sell / upgrade and a lives counter'],
+         boss:'Pathfinding mode: enemies route around your towers, so you build the maze yourself.',
+         first:'Draw the path and march one enemy along it. Towers are just circles that shoot.'},
+        {id:'typingracer', short:'TYPE RACER', title:'Typing Racer', cat:'game', diff:2, time:'1–2 days', stack:'React',
+         tag:'Race the clock (or a rival car) by typing fast and clean — words per minute never felt this competitive.',
+         features:['Random quote / word passages with live per-letter feedback','WPM and accuracy calculated in real time','A rival racer whose speed you pick: chill, pro or keyboard demon','Results screen with best WPM and a mistake heatmap'],
+         boss:'Code mode: race through real code snippets with symbols and indentation.',
+         first:'Show a sentence, highlight each character as it is typed correctly. Speed maths after.'},
 
         /* ---- reverse-engineer the giants ---- */
         {id:'spotify', short:'SPOTIFY', title:'Spotify Clone', cat:'clone', diff:3, time:'3–4 days', stack:'Next.js + TypeScript',
@@ -311,6 +341,36 @@
          features:['Home feed grid with thumbnails, durations and view counts','Watch page with a real video player and up-next sidebar','Like / subscribe buttons and a comment section','Search with suggestions and category chips'],
          boss:'Watch history and a “continue watching” row with progress bars.',
          first:'Seed 20 fake videos and nail the home grid. The watch page is stage two.'},
+        {id:'instagram', short:'INSTAGRAM', title:'Instagram Clone', cat:'clone', diff:3, time:'3 days', stack:'Next.js + TypeScript',
+         tag:'Feed, stories, likes and that double-tap heart — reverse-engineer the photo app everyone scrolls.',
+         features:['Photo feed with like, comment and save actions','Stories row with a full-screen story viewer and progress bars','Profile pages with post grid, followers and following counts','Create-post flow with image upload and caption'],
+         boss:'Explore page with a masonry grid and hashtag search.',
+         first:'Seed 15 posts and make the feed feel right. Stories are the encore.'},
+        {id:'github', short:'GITHUB', title:'GitHub Clone', cat:'clone', diff:4, time:'4–6 days', stack:'Next.js + PostgreSQL',
+         tag:'Repos, file trees, READMEs and contribution graphs — figure out how the home of code is put together.',
+         features:['Profile page with pinned repos and a contribution heatmap','Repository view: file tree, README rendering, commit list','Issues with labels, comments and open / closed states','Star, fork and follow actions with live counts'],
+         boss:'Pull requests with a side-by-side diff viewer, green and red lines and all.',
+         first:'Model user → repo → file, then render one repo page beautifully with seeded data.'},
+        {id:'amazon', short:'AMAZON', title:'Amazon Clone', cat:'clone', diff:4, time:'4–6 days', stack:'Next.js + PostgreSQL',
+         tag:'Search, filters, cart, checkout — reverse-engineer the everything store, one department at a time.',
+         features:['Product grid with search, category filters and sort by price / rating','Product page with gallery, reviews and star breakdown','Cart with quantities, subtotal and free-shipping progress bar','Checkout flow ending in an order-confirmation page'],
+         boss:'“Customers also bought” recommendations based on cart contents.',
+         first:'Seed 30 products across 4 categories and nail the grid + product page. Cart second.'},
+        {id:'notion', short:'NOTION', title:'Notion Clone', cat:'clone', diff:5, time:'1 week+', stack:'Next.js + TypeScript',
+         tag:'Blocks all the way down: pages inside pages, slash commands and drag-to-reorder everything.',
+         features:['Block editor: text, headings, to-dos, images and code blocks','Slash menu to insert blocks, drag handle to reorder them','Sidebar page tree with nested pages and search','Autosave so every keystroke survives a refresh'],
+         boss:'Databases: turn a page into a table / board view of its child pages.',
+         first:'One page, three block types, Enter for a new block. That editor core is the whole quest.'},
+        {id:'reddit', short:'REDDIT', title:'Reddit Clone', cat:'clone', diff:3, time:'3–4 days', stack:'Next.js + PostgreSQL',
+         tag:'Communities, upvotes and nested comment threads — the front page of the internet, rebuilt by you.',
+         features:['Subreddit-style communities with their own feeds','Posts with upvote / downvote and hot / new / top sorting','Nested comment threads you can collapse and reply into','Create post and create community flows'],
+         boss:'Karma system: user profiles that accumulate post and comment karma.',
+         first:'Posts + votes + one flat comment list. Nesting comments is level two.'},
+        {id:'duolingo', short:'DUOLINGO', title:'Duolingo Clone', cat:'clone', diff:3, time:'3 days', stack:'React + TypeScript',
+         tag:'Streaks, hearts and bite-size lessons — reverse-engineer the owl that guilts the world into learning.',
+         features:['Lesson path map with locked / unlocked / completed nodes','Question types: multiple choice, tap-the-pairs, fill the blank','Hearts that deplete on mistakes and XP for finishing','Streak flame, daily goal ring and a results celebration'],
+         boss:'Leaderboard league with weekly XP races against seeded rivals.',
+         first:'One lesson of 8 questions end to end. The path map is just decoration around it.'},
 
         /* ---- software / tools ---- */
         {id:'pomodoro', short:'POMODORO', title:'Pomodoro Quest Timer', cat:'tool', diff:1, time:'1 evening', stack:'React',
@@ -342,7 +402,37 @@
          tag:'An encrypted vault in the browser — learn how real password managers protect secrets.',
          features:['Master password unlock with AES-GCM encryption via WebCrypto','Add / edit / delete credentials with search','Strong password generator with strength meter','Auto-lock after inactivity, copy-to-clipboard with auto-clear'],
          boss:'Encrypted export / import backup file that only your master password can open.',
-         first:'Encrypt and decrypt one string with a derived key. Prove the crypto before the UI.'}
+         first:'Encrypt and decrypt one string with a derived key. Prove the crypto before the UI.'},
+        {id:'habits', short:'HABITS', title:'Habit Tracker', cat:'tool', diff:2, time:'1–2 days', stack:'React',
+         tag:'Streaks, heatmaps and tiny daily wins — build the app that makes “don’t break the chain” real.',
+         features:['Create habits with a target: daily, weekdays or X times a week','One-tap check-in with streak counter and best-streak record','GitHub-style contribution heatmap for the last 3 months','Weekly completion ring and gentle “at risk” streak warnings'],
+         boss:'Reminder notifications plus a monthly report card you can download as an image.',
+         first:'One habit, one big check-in button, one streak number. Heatmap after it sticks.'},
+        {id:'invoice', short:'INVOICES', title:'Invoice Generator', cat:'tool', diff:2, time:'2 days', stack:'Next.js + TypeScript',
+         tag:'The freelancer essential: line items, tax, totals and a PDF that looks like a real business sent it.',
+         features:['Client details, line items with quantity × rate, tax and discount','Live preview that updates as you type','Auto invoice numbers and due-date calculation','Download as a clean print-ready PDF'],
+         boss:'Saved clients and products, plus paid / unpaid / overdue status tracking.',
+         first:'The form and the maths: subtotal, tax, total. Pretty PDF is the polish phase.'},
+        {id:'jobtracker', short:'JOB TRACK', title:'Job Application Tracker', cat:'tool', diff:2, time:'2 days', stack:'Next.js + PostgreSQL',
+         tag:'Every application, deadline and interview stage in one board — job hunting, but organised like a pro.',
+         features:['Pipeline board: wishlist → applied → interview → offer → rejected','Company, role, salary range, deadline and link per application','Notes and follow-up reminders per card','Stats: applications per week, response rate, stage funnel'],
+         boss:'Paste a job-posting URL and auto-fill company, role and deadline from the page.',
+         first:'The board with drag between stages. Stats can wait until real data exists.'},
+        {id:'snippets', short:'SNIPPETS', title:'Code Snippet Manager', cat:'tool', diff:3, time:'2–3 days', stack:'Next.js + TypeScript',
+         tag:'Your personal vault of “that one regex / hook / query” — searchable, tagged and syntax-highlighted.',
+         features:['Save snippets with title, language, tags and description','Syntax highlighting and one-click copy','Full-text search plus filter by language and tag','Favourite the snippets you reach for weekly'],
+         boss:'Shareable public link per snippet with a clean read-only page.',
+         first:'Save + list + highlight one snippet. Search is what makes it a tool, so build it early.'},
+        {id:'whiteboard', short:'WHITEBOARD', title:'Collaborative Whiteboard', cat:'tool', diff:4, time:'4–6 days', stack:'React + WebSockets',
+         tag:'Draw together in real time: pens, shapes, sticky notes and cursors flying around like a real design tool.',
+         features:['Canvas with pen, line, rectangle, circle and text tools','Colour picker, stroke sizes, undo / redo and clear board','Live cursors and drawings synced over WebSockets','Export the board as a PNG'],
+         boss:'Sticky notes you can drag, plus pan-and-zoom on an infinite canvas.',
+         first:'Single-user drawing that feels smooth. Multiplayer sync is the boss fight.'},
+        {id:'flashcards', short:'FLASHCARDS', title:'AI Flashcard Studio', cat:'tool', diff:3, time:'2–3 days', stack:'Next.js + AI API',
+         tag:'Paste your notes, get a deck of flashcards, then let spaced repetition drill them into memory.',
+         features:['Paste text (or a topic) and generate question / answer cards with AI','Flip-card study mode with “again / good / easy” grading','Spaced repetition scheduling so hard cards return sooner','Decks with progress bars and a daily review queue'],
+         boss:'Quiz mode: multiple-choice questions auto-generated from your deck, with a score report.',
+         first:'Hard-code one deck and build the flip-and-grade loop. AI generation plugs in after.'}
       ];
 
       var COLORS = ['#ef476f','#118ab2','#f78c2b','#06d6a0','#9b5de5','#ffd23f',
@@ -652,7 +742,7 @@
         rotation = 0;
         drawWheel();
         $('cabNote').textContent = filter === 'all'
-          ? '18 quests in the machine · 12 on the wheel'
+          ? PROJECTS.length + ' quests in the machine · ' + wheelProjects.length + ' on the wheel'
           : wheelProjects.length + ' ' + CAT_LABEL[filter].toLowerCase() + ' quests on the wheel';
         setControlsEnabled(true);
       }
